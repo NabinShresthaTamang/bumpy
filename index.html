@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#071613">
+  <meta name="description" content="Bumpy is the last frog on earth. The flies are a hive mind. Eat them all before the swarm eats the swamp.">
+  <title>Bumpy: The Last Frog</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/fonts.css" as="style">
+  <link rel="stylesheet" href="assets/fonts/fonts.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <main id="stage" class="stage" data-state="title" aria-label="Bumpy: The Last Frog">
+      <canvas id="game" width="1280" height="720" role="img" aria-label="A moonlit swamp. Bumpy the frog waits on a lily pad beneath a sky full of flies."></canvas>
+      <div class="stage-vignette" aria-hidden="true"></div>
+
+      <!-- ══════════ HEADS-UP DISPLAY ══════════ -->
+      <div id="hud" class="hud" hidden>
+        <div class="hud-cluster hud-left">
+          <div class="hud-panel act-panel">
+            <span class="hud-label">ACT <span id="hud-act-num">I</span></span>
+            <strong class="hud-act-name" id="hud-act-name">THE SILENT SWAMP</strong>
+          </div>
+          <div class="hud-panel heft-panel" id="heft-panel" title="Every few meals adds Heft: longer reach, slower hop and tongue.">
+            <div class="heft-top">
+              <span class="hud-label">HEFT <b id="heft-name">I</b></span>
+              <span class="heft-hint" id="heft-hint">LONGER REACH</span>
+            </div>
+            <div class="heft-pips" id="heft-pips" aria-hidden="true">
+              <i class="on"></i><i></i><i></i><i></i><i></i>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-cluster swarm-panel" id="swarm-panel">
+          <div class="swarm-top">
+            <span class="hud-label">SWARM</span>
+            <span id="swarm-status">STIRRING</span>
+            <b id="swarm-pct">0%</b>
+          </div>
+          <div class="swarm-track" role="progressbar" aria-label="Swarm meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="swarm-progress">
+            <div class="swarm-fill" id="swarm-fill"></div>
+            <div class="swarm-sheen" aria-hidden="true"></div>
+            <div class="swarm-marks" aria-hidden="true"><i></i><i></i><i></i></div>
+          </div>
+          <span class="swarm-caption" id="swarm-caption">MISSED LICKS &amp; HATCHED EGGS FEED IT</span>
+          <div class="boss-bar" id="boss-bar" hidden>
+            <span class="boss-label">THE QUEEN</span>
+            <div class="boss-pips" id="boss-pips" aria-hidden="true"></div>
+            <span class="boss-hp" id="boss-hp">10</span>
+          </div>
+        </div>
+
+        <div class="hud-cluster hud-right">
+          <div class="hud-panel score-panel">
+            <span class="hud-label">SCORE</span>
+            <strong id="hud-score">0</strong>
+            <span class="combo" id="hud-combo" aria-live="polite"></span>
+          </div>
+          <button class="icon-btn" id="btn-pause" type="button" aria-label="Pause game" title="Pause (P)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4.5" width="4" height="15" rx="1.2"/><rect x="14" y="4.5" width="4" height="15" rx="1.2"/></svg>
+          </button>
+          <button class="icon-btn" id="btn-mute" type="button" aria-label="Mute sound" title="Mute (M)">
+            <svg class="icon-sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <svg class="icon-sound-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z"/><path d="m16 9 5 6m0-6-5 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="tip-bar" class="tip-bar" hidden>
+        <span class="tip-dot" aria-hidden="true"></span>
+        <span id="tip-text"></span>
+      </div>
+
+      <div id="banner" class="banner" aria-live="polite">
+        <span class="banner-kicker" id="banner-kicker"></span>
+        <strong class="banner-title" id="banner-title"></strong>
+        <span class="banner-rule" aria-hidden="true"></span>
+      </div>
+
+      <div id="touch-controls" class="touch-controls" hidden>
+        <button id="touch-left" class="touch-btn" type="button" aria-label="Hop left">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button id="touch-right" class="touch-btn" type="button" aria-label="Hop right">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5.5 6.5 6.5-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+
+      <!-- ══════════ TITLE ══════════ -->
+      <section class="screen screen-title is-open" id="screen-title" aria-labelledby="logo-bumpy">
+        <button class="icon-btn title-mute" id="btn-title-mute" type="button" aria-label="Mute sound" title="Mute (M)">
+          <svg class="icon-sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <svg class="icon-sound-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z"/><path d="m16 9 5 6m0-6-5 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        </button>
+        <div class="title-inner">
+          <h1 class="logo" id="logo-bumpy" aria-label="Bumpy: The Last Frog">
+            <span class="logo-bumpy" aria-hidden="true">BUMPY</span>
+            <span class="logo-tag" aria-hidden="true">THE LAST FROG</span>
+          </h1>
+          <p class="lede">They took the sky. He’s taking it back—<br><em>one bite at a time.</em></p>
+          <div class="title-actions">
+            <button class="btn btn-primary" id="btn-start" type="button">
+              <span>START THE HUNT</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-5.5-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button class="btn btn-ghost" id="btn-howto" type="button">HOW TO PLAY</button>
+          </div>
+          <div class="title-meta">
+            <div class="meta-item"><span>BEST SCORE</span><strong id="title-best">0</strong></div>
+            <div class="meta-divider" aria-hidden="true"></div>
+            <div class="meta-item"><span>ENDINGS FOUND</span><strong id="title-endings">0 / 2</strong></div>
+          </div>
+        </div>
+        <div class="title-foot" id="title-foot">
+          <span class="foot-desk"><kbd>A</kbd><kbd>D</kbd> hop</span>
+          <span class="foot-desk"><kbd>Mouse</kbd> aim</span>
+          <span class="foot-desk"><kbd>Click</kbd> / <kbd>Space</kbd> lick</span>
+          <span class="foot-touch">Tap a fly to lick</span>
+          <span class="foot-touch">Arrow buttons to hop</span>
+        </div>
+      </section>
+
+      <!-- ══════════ HOW TO PLAY ══════════ -->
+      <section class="screen screen-modal" id="screen-howto" aria-labelledby="howto-title" hidden>
+        <div class="howto-card" role="dialog" aria-modal="true">
+          <div class="howto-head">
+            <div>
+              <span class="kicker">FIELD GUIDE</span>
+              <h2 id="howto-title">HOW TO BE THE <span>LAST FROG</span></h2>
+            </div>
+            <button class="icon-btn light" id="btn-howto-close" type="button" aria-label="Close how to play">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+          <div class="howto-grid">
+            <article class="howto-item">
+              <div class="howto-ico ico-aim" aria-hidden="true">
+                <svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="13" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="24" cy="24" r="3" fill="currentColor"/><path d="M24 4v8m0 24v8M4 24h8m24 0h8" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+              </div>
+              <h3>Aim &amp; lick</h3>
+              <p>Point to aim. <b>Click</b> or press <b>Space</b> to snap Bumpy’s tongue. On touch, just tap a fly.</p>
+            </article>
+            <article class="howto-item">
+              <div class="howto-ico ico-hop" aria-hidden="true">
+                <svg viewBox="0 0 48 48"><path d="M10 36c8-2 8-24 14-24s6 22 14 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="m31 31 7 5-8 3" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <h3>Hop</h3>
+              <p>Use <b>A / D</b> or the <b>arrow keys</b> to shuffle along the lily pads. Dodge what the Queen throws.</p>
+            </article>
+            <article class="howto-item danger">
+              <div class="howto-ico ico-swarm" aria-hidden="true">
+                <svg viewBox="0 0 48 48"><path d="M24 40V18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M24 28c-8 0-13-4-13-10 8 0 13 4 13 10Zm0-8c7 0 11-3 11-8-7 0-11 3-11 8Z" fill="currentColor"/><circle cx="24" cy="10" r="3.4" fill="currentColor"/></svg>
+              </div>
+              <h3>Mind the Swarm</h3>
+              <p>Empty licks, hatched eggs and popped spores feed the <b>Swarm meter</b>. Let it fill and Bumpy is buried.</p>
+            </article>
+            <article class="howto-item">
+              <div class="howto-ico ico-pod" aria-hidden="true">
+                <svg viewBox="0 0 48 48"><circle cx="24" cy="25" r="12" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="20" cy="22" r="2.2" fill="currentColor"/><circle cx="28" cy="29" r="2.2" fill="currentColor"/><path d="M24 13c1-5 5-7 9-7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+              </div>
+              <h3>Leave spores alone</h3>
+              <p>Floating <b>spore pods</b> burst if licked. They stun Bumpy and feed the swarm. Bait flies love hiding beside them.</p>
+            </article>
+            <article class="howto-item">
+              <div class="howto-ico ico-court" aria-hidden="true">
+                <svg viewBox="0 0 48 48"><path d="M24 6 10 14v13c0 9 6 13 14 16 8-3 14-7 14-16V14L24 6Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M24 16v15m-7-8 7 8 7-8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <h3>Know the court</h3>
+              <p><b>Darts</b> zig-zag. <b>Guards</b> need two licks to crack. <b>Eggs</b> can be eaten before they hatch.</p>
+            </article>
+            <article class="howto-item good">
+              <div class="howto-ico ico-heft" aria-hidden="true">
+                <svg viewBox="0 0 48 48"><path d="M10 34c0-11 6-20 14-20s14 9 14 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="18" cy="21" r="2.4" fill="currentColor"/><circle cx="30" cy="21" r="2.4" fill="currentColor"/><path d="M17 30c4 3 10 3 14 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+              </div>
+              <h3>Every meal counts</h3>
+              <p>Every few flies Bumpy gains <b>Heft</b>: longer reach, but slower hops and a slower tongue. Chain catches for a bigger score.</p>
+            </article>
+          </div>
+          <div class="howto-foot">
+            <p><b>Fear not:</b> a dropped act can be retried from its very first fly.</p>
+            <button class="btn btn-primary btn-sm" id="btn-howto-done" type="button">GOT IT</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════ STORY / ACT INTRO / INTERMISSION ══════════ -->
+      <section class="screen screen-story" id="screen-story" aria-labelledby="story-title" hidden>
+        <div class="story-inner" role="dialog" aria-modal="true">
+          <div class="story-top">
+            <span class="story-clear" id="story-clear" hidden></span>
+            <div class="act-seal" aria-hidden="true"><span class="act-seal-small">ACT</span><span class="act-seal-num" id="story-numeral">I</span></div>
+            <div class="story-heading">
+              <span class="kicker" id="story-kicker">THE SILENT SWAMP</span>
+              <h2 id="story-title">A world with <span>no croak left.</span></h2>
+            </div>
+          </div>
+          <p class="story-copy" id="story-copy"></p>
+          <p class="story-whisper" id="story-whisper"></p>
+          <div class="story-stats" id="story-stats" hidden></div>
+          <div class="story-actions">
+            <button class="btn btn-primary" id="btn-story-go" type="button"><span id="story-go-label">WADE IN</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-5.5-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <span class="story-note" id="story-note">A / D to hop · Mouse to aim · Click to lick</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════ PAUSE ══════════ -->
+      <section class="screen screen-modal" id="screen-pause" aria-labelledby="pause-title" hidden>
+        <div class="pause-card" role="dialog" aria-modal="true">
+          <span class="kicker">SWAMP INTERMISSION</span>
+          <h2 id="pause-title">PAUSED</h2>
+          <p>Even the last frog on earth needs a breather.</p>
+          <div class="pause-actions">
+            <button class="btn btn-primary" id="btn-resume" type="button">KEEP HOPPING</button>
+            <button class="btn btn-ghost-light" id="btn-pause-howto" type="button">HOW TO PLAY</button>
+            <button class="btn btn-ghost-light" id="btn-restart" type="button">RESTART THIS ACT</button>
+            <button class="btn btn-ghost-light" id="btn-pause-sound" type="button">SOUND: ON</button>
+            <button class="btn btn-quiet" id="btn-quit" type="button">QUIT TO TITLE</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════ GAME OVER ══════════ -->
+      <section class="screen screen-modal screen-dark" id="screen-gameover" aria-labelledby="gameover-title" hidden>
+        <div class="result-card" role="dialog" aria-modal="true">
+          <div class="result-mark lost" aria-hidden="true">
+            <svg viewBox="0 0 64 64"><path d="M32 8c-9 0-15 7-15 15 0 4 1 7 3 10-4 4-4 12 2 16 4 3 8 7 10 7s6-4 10-7c6-4 6-12 2-16 2-3 3-6 3-10 0-8-6-15-15-15Z" fill="currentColor" opacity=".18"/><path d="M23 25c3-3 6-3 9 0s6 3 9 0M22 42c6 4 14 4 20 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+          </div>
+          <span class="kicker">ACT <span id="go-act-num">I</span> · OVERRUN</span>
+          <h2 id="gameover-title">THE SWARM <span>WINS.</span></h2>
+          <p id="gameover-copy">A billion wings close over the lily pad. The swamp goes quiet again—for all the wrong reasons.</p>
+          <div class="result-stats" id="gameover-stats"></div>
+          <div class="result-actions">
+            <button class="btn btn-primary" id="btn-retry" type="button">TRY THIS ACT AGAIN</button>
+            <button class="btn btn-quiet" id="btn-go-title" type="button">BACK TO TITLE</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════ THE LAST FLY — CHOICE ══════════ -->
+      <section class="screen screen-ending choice" id="screen-choice" aria-labelledby="choice-title" hidden>
+        <div class="ending-inner" role="dialog" aria-modal="true">
+          <span class="kicker">THE QUEEN IS GONE · ONE FLY REMAINS</span>
+          <h2 id="choice-title">ONE FLY <span>REMAINS.</span></h2>
+          <p>It lands on the tip of Bumpy’s nose. It doesn’t run. It doesn’t even seem afraid.</p>
+          <div class="choice-actions">
+            <button class="btn btn-danger" id="btn-eat-last" type="button"><span>EAT IT.</span><small>Finish what you started.</small></button>
+            <button class="btn btn-light" id="btn-spare-last" type="button"><span>LET IT LIVE.</span><small>Be something other than hungry.</small></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════ ENDING ══════════ -->
+      <section class="screen screen-ending" id="screen-ending" aria-labelledby="ending-title" hidden>
+        <div class="ending-inner" role="dialog" aria-modal="true">
+          <span class="kicker" id="ending-kicker">ENDING 1 OF 2 · THE LAST BITE</span>
+          <h2 id="ending-title">THE LAST <span>BITE.</span></h2>
+          <p id="ending-copy"></p>
+          <p class="ending-whisper" id="ending-whisper"></p>
+          <div class="result-stats" id="ending-stats"></div>
+          <div class="result-actions">
+            <button class="btn btn-primary" id="btn-play-again" type="button">HUNT AGAIN</button>
+            <button class="btn btn-quiet" id="btn-ending-title" type="button">BACK TO TITLE</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="rotate-hint" aria-hidden="true">
+        <svg viewBox="0 0 48 48"><rect x="16" y="7" width="16" height="30" rx="3" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M10 30c1 5 5 8 10 9m18-12c0 3-1 5-2 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+        <span>Turn your phone sideways for a wider swamp.</span>
+      </div>
+    </main>
+  </div>
+  <script src="js/audio.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
